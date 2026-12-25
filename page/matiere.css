@@ -1,0 +1,36 @@
+/* What the inventory and the character share: titles, red square, keys, sizes, the colors of a slot. Both read
+   [core]/zexframework/style/matiere.css: change that one, and the two screens change. The same file in each resource is only for a
+   server without zexframework. 1vh = one hundredth of the height of the screen.
+   What is drawn on the game itself (minimap, notifications, prompts) is in pose.css. */
+@font-face { font-family: "Words"; font-weight: 100 500; src: url("fonts/BarlowCondensed-Medium.ttf"); ascent-override: 92%; descent-override: 28%; line-gap-override: 0%; size-adjust: 116%; }
+@font-face { font-family: "Words"; font-weight: 600 900; src: url("fonts/BarlowCondensed-SemiBoldItalic.ttf"); ascent-override: 92%; descent-override: 28%; line-gap-override: 0%; size-adjust: 116%; }
+/* Barlow has no Russian, Ukrainian or Arabic letters: these files have them, read only when such a letter is shown. */
+@font-face { font-family: "Words"; font-weight: 100 500; src: url("fonts/Cyrillic-Medium.woff2"); ascent-override: 92%; descent-override: 28%; line-gap-override: 0%; size-adjust: 116%; unicode-range: U+400-52F, U+2116; }
+@font-face { font-family: "Words"; font-weight: 600 900; src: url("fonts/Cyrillic-ExtraBoldItalic.woff2"); ascent-override: 92%; descent-override: 28%; line-gap-override: 0%; size-adjust: 116%; unicode-range: U+400-52F, U+2116; }
+@font-face { font-family: "Arabic"; font-weight: 100 900; src: url("fonts/Arabic.woff2"); font-stretch: 75%; ascent-override: 92%; descent-override: 28%; line-gap-override: 0%; size-adjust: 104%; unicode-range: U+600-6FF, U+750-77F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Hebrew"; font-weight: 300 599; src: local("Segoe UI"), local("Arial"); unicode-range: U+590-5FF, U+FB1D-FB4F; }
+@font-face { font-family: "Hebrew"; font-weight: 600 900; font-style: normal; src: local("Segoe UI Bold"), local("Arial Bold"); unicode-range: U+590-5FF, U+FB1D-FB4F; }
+@font-face { font-family: "Hebrew"; font-weight: 600 900; font-style: italic; src: local("Segoe UI Bold"), local("Arial Bold"); unicode-range: U+590-5FF, U+FB1D-FB4F; }
+@font-face { font-family: "Titles"; font-weight: 800; font-style: italic; src: url("fonts/BarlowCondensed-ExtraBoldItalic.ttf"); }
+:root {
+  --font: "Words", "Arabic", "Hebrew", "Segoe UI", sans-serif;       /* sentences: upright. In 700: they lean */
+  --titles: "Titles", "Words", "Arabic", "Hebrew", sans-serif;       /* titles, names, buttons, numbers: they lean */
+  --accent: #cf1236; --t2: #c4c4c9; --t3: #9a9aa2; --over: #3d3d45;
+  --chosen: linear-gradient(165deg, #e2224a, #8d0c25 85%);              /* the slot chosen */
+  --slot: linear-gradient(165deg, #3c3c45, #1b1b1f 74%);               /* a full slot */
+  --r: 1.5vh;                                                          /* the corner of a square, of a button */
+}
+html { font-synthesis: none; font-variant-ligatures: none; }
+/* Six sizes of text, not one more: 3.4 title, 2.75 title on the right, weight and name, 2.05 sections and buttons, 1.7 sentences and amounts,
+   1.5 keys and help, 1.32 name of an item. */
+.m-title { font: italic 800 3.4vh/1.05 var(--titles); letter-spacing: 0; text-transform: uppercase; white-space: nowrap; }
+.m-sub { font: 400 1.7vh/1.25 var(--font); color: var(--t2); margin-top: .1vh; white-space: nowrap; }
+.m-section { font: italic 800 2.05vh/1.1 var(--titles); letter-spacing: 0; text-transform: uppercase; }
+.m-detail { font: 400 1.7vh/1.25 var(--font); color: var(--t2); letter-spacing: 0; text-transform: none; }
+.m-square { width: 6vh; height: 6vh; border-radius: var(--r); display: grid; place-items: center; flex: none; background: linear-gradient(165deg, #e2224a, #b30e2e 80%); box-shadow: inset 0 1px rgb(255 255 255 / .22); }
+.m-square.gray { background: linear-gradient(165deg, #45454e, #26262b 80%); box-shadow: inset 0 1px rgb(255 255 255 / .1); }
+.m-square svg { width: 3.2vh; height: 3.2vh; }
+.m-button { height: 6vh; border-radius: var(--r); background: #fff; color: #111; font: italic 800 2.05vh/1.1 var(--titles); letter-spacing: 0; text-transform: uppercase; white-space: nowrap; }
+.m-help { font: 400 1.5vh/1.25 var(--font); color: #dcdce0; white-space: nowrap; }
+.m-key { display: inline-block; font: 700 1.5vh/1 var(--font); letter-spacing: 0; text-transform: none; color: #fff; background: var(--over); border-radius: .8vh; padding: .6vh .95vh; }
+.m-dot { width: round(.9vh, 2px); height: round(.9vh, 2px); border-radius: 50%; background: #fff; box-shadow: 0 0 0 calc(max(2px, .21vh) / 2) rgb(9 9 11 / .84); }   /* the round of the ALT */

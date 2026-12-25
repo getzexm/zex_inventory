@@ -1,0 +1,221 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Inventory</title>
+<!-- The titles, the letters, the colors of a slot: the sheet shared with zex_character. The file beside this page: without zexframework. -->
+<link rel="stylesheet" href="https://cfx-nui-zexframework/style/matiere.css" onerror="this.onerror = null; this.href = 'matiere.css'">
+<style>
+  /* 1vh = one hundredth of the height of the screen: everything follows the size of the game. */
+  :root {
+    --orange: #ff9640; --green: #5fd488;
+    --card: linear-gradient(165deg, rgb(38 38 43 / .96), rgb(20 20 23 / .97) 72%);
+    --card2: linear-gradient(165deg, #42424a, #2d2d33 72%);
+    --deep: #0b0b0d; --button: #2f2f35;
+    --r2: 1vh; --tight: 0;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  [dir=rtl] { --tight: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; color: #fff; user-select: none; }
+  em, i { font-style: normal; }
+  [hidden] { display: none !important; }
+  :root { --cell: 9.7vh; --gap: .6vh; --red: linear-gradient(165deg, #dc2044, #a90d2b 78%); }
+  html, body { font: 400 1.7vh/1.25 var(--font); }
+  button, input, textarea { font: inherit; color: inherit; border: 0; background: none; outline: 0; }
+  h2:not(.m-title), h3, b:not(.m-section, .m-key) { font-weight: 700; line-height: 1.15; letter-spacing: var(--tight); }
+
+  #screen { position: absolute; inset: 0; }
+  /* The sides get darker without a visible step. */
+  #shade { position: absolute; inset: 0; opacity: 0; transition: opacity .26s var(--ease); background:
+    linear-gradient(90deg, rgb(13 13 15 / .95), rgb(13 13 15 / .93) 18%, rgb(13 13 15 / .8) 27%, rgb(13 13 15 / .5) 34%, rgb(13 13 15 / .2) 40%, rgb(13 13 15 / .05) 44%, transparent 48%,
+      transparent 52%, rgb(13 13 15 / .05) 56%, rgb(13 13 15 / .2) 60%, rgb(13 13 15 / .5) 66%, rgb(13 13 15 / .8) 73%, rgb(13 13 15 / .93) 82%, rgb(13 13 15 / .95)),
+    linear-gradient(0deg, rgb(13 13 15 / .8), rgb(13 13 15 / .62) 8%, rgb(13 13 15 / .26) 17%, rgb(13 13 15 / .06) 24%, transparent 29%); }
+  .side { position: absolute; top: 9.4vh; width: calc(var(--cell) * 5 + var(--gap) * 4); opacity: 0; transition: opacity .2s linear, transform .26s var(--ease); }
+  #left { left: 3.4vh; transform: translateX(-2.4vh); }
+  #right { right: 3.4vh; transform: translateX(2.4vh); }
+  #who, #help { opacity: 0; transition: opacity .26s var(--ease); }
+  .open #shade, .open #who, .open #help { opacity: 1; }
+  .open #left, .open #right { opacity: 1; transform: none; transition-duration: .24s, .34s; }
+
+  .head { display: flex; align-items: center; gap: 1.5vh; height: 6vh; margin-bottom: 1.5vh; }
+  .tile svg { fill: #fff; }
+  .head > div:nth-child(2) { min-width: 0; }
+  .head h2 { overflow: hidden; text-overflow: ellipsis; }
+  .weight { margin-inline-start: auto; text-align: end; font: 700 2.2vh/1 var(--font); letter-spacing: var(--tight); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .weight small { font: 400 1.55vh var(--font); color: var(--t2); letter-spacing: 0; }
+  .gauge { height: .6vh; background: #34343a; margin-bottom: 1.6vh; border-radius: .3vh; overflow: hidden; }
+  .gauge i { display: block; height: 100%; border-radius: .3vh; background: var(--accent); transform-origin: 0 0; transform: scaleX(0); transition: transform .35s var(--ease); }
+  .scroll { --rows: 5; max-height: calc((var(--cell) + var(--gap)) * var(--rows) - var(--gap) + 1vh); padding: .5vh; margin: -.5vh; overflow-y: auto; scrollbar-width: none; }
+  #right .scroll { --rows: 6; }
+  #right.near .scroll { --rows: 5; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(5, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); }
+
+  /* A slot: the whole square takes the mouse, ::before is its tile, ::after the outline of the one in hand, worn or aimed at. */
+  .cell { position: relative; }
+  .cell.full { cursor: grab; }
+  .cell::before, .cell.held::after, .cell.aim::after { content: ""; position: absolute; pointer-events: none; border-radius: 1.5vh; }
+  .cell::before { inset: 0; background: rgb(255 255 255 / .05); }
+  .cell.full::before { background: linear-gradient(165deg, #34343a, #1e1e22 72%); }
+  .cell.full:hover::before { background: var(--card2); }
+  .cell.held::before, .cell.held:hover::before { background: var(--red); }
+  .cell.aim::before, .cell.full.aim::before { background: linear-gradient(165deg, #4b4b54, #35353b 72%); }
+  .cell.aim::after { inset: 0; border: .28vh solid #fff; }
+  .cell > * { z-index: 1; }
+  .cell.lifted > :not(.key) { opacity: .22; }
+  .cell img, .cell svg, #ghost img, #ghost svg { position: absolute; inset: 11% 13% 35%; width: 74%; height: 54%; object-fit: contain; pointer-events: none; }
+  .cell svg, #ghost svg { fill: #6a6a73; }
+  .count { position: absolute; right: .95vh; top: .8vh; font: 700 1.5vh/1 var(--font); letter-spacing: var(--tight); font-variant-numeric: tabular-nums; }
+  .name { position: absolute; left: .7vh; right: .7vh; bottom: .7vh; height: 3vh; text-align: center; font-size: 1.3vh; line-height: 1.5vh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-box-pack: center; -webkit-line-clamp: 2; overflow: hidden; hyphens: auto; overflow-wrap: break-word; color: #e4e4e8; }
+  .held .name { color: #fff; }
+  .uses { position: absolute; left: 1.3vh; bottom: .28vh; max-width: calc(100% - 2.6vh); height: .34vh; border-radius: .2vh; background: var(--green); }
+  .held .uses { background: #fff; }
+  .key { position: absolute; left: .7vh; top: .65vh; box-sizing: border-box; padding: 0 .4vh; min-width: 2.1vh; height: 2.1vh; border-radius: .7vh; background: var(--button); font: 700 1.3vh/2.1vh var(--font); text-align: center; color: var(--t2); }
+  .full .key { background: #4a4a53; color: #fff; }
+  .held .key { background: #fff; color: #111; }
+  .quick { display: flex; gap: 1vh; align-items: baseline; margin: 2vh 0 1.1vh; }
+  #keys.on { color: #fff; }
+
+  #give { display: flex; align-items: center; gap: 1.2vh; height: 6vh; padding: 0 .75vh; padding-inline-start: 1vh; margin-bottom: 1.4vh; border-radius: var(--r); background: linear-gradient(165deg, #34343a, #1e1e22 72%); }
+  #give.aim { background: var(--red); }
+  #give svg { width: 4.1vh; height: 4.1vh; padding: .95vh; flex: none; fill: #fff; border-radius: 50%; background: var(--accent); }
+  #give.aim svg { background: #fff; fill: var(--accent); }
+  #give span { font-size: 1.5vh; color: var(--t2); } #give.aim span { color: #fff; }
+  #give b { font-size: 1.85vh; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #give div { min-width: 0; }
+
+  #help { position: absolute; left: 50%; bottom: 3.2vh; transform: translateX(-50%); display: flex; gap: 2.4vh; }
+  #help b { margin-inline-end: .7vh; }
+  #who { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  #who b { font-size: 2.75vh; } #who p { color: #dcdce0; margin-top: .1vh; }
+
+  #ghost { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); pointer-events: none; z-index: 9; will-change: transform; }
+  #menu, #tip { position: absolute; z-index: 10; background: linear-gradient(165deg, #2f2f35, #1a1a1d 72%); border-radius: 1.7vh; animation: rise .16s var(--ease); box-shadow: 0 1.2vh 2.2vh -1vh rgb(0 0 0 / .6); }
+  @keyframes rise { from { opacity: 0; transform: translateY(.6vh); } }
+  #menu { width: 25vh; padding: .8vh; }
+  #menu h3 { font-size: 2.05vh; padding: .9vh 1.2vh 1vh; overflow: hidden; text-overflow: ellipsis; }
+  #menu button { display: block; width: 100%; padding: .95vh 1.2vh; border-radius: 1.1vh; text-align: start; cursor: pointer; font: 400 1.7vh/1.25 var(--font); color: #dcdce0; transition: background-color .14s linear, color .14s linear; }
+  #menu button:not(.main):hover { background: #3f3f47; color: #fff; }
+  #menu input[type=text], #menu input[type=number] { width: 100%; background: var(--deep); border-radius: 1.1vh; padding: 1.05vh 1.3vh; user-select: text; font-weight: 700; }
+  #menu input:focus { box-shadow: inset 0 0 0 .18vh var(--t3); }
+  #menu input::-webkit-inner-spin-button { display: none; }
+  #menu input[type=range] { -webkit-appearance: none; width: calc(100% - 1vh); height: 2.2vh; margin: 1vh .5vh .4vh; cursor: pointer; background: linear-gradient(#4a4a53, #4a4a53) center / 100% .5vh no-repeat; }
+  #menu input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.8vh; height: 1.8vh; border-radius: 50%; background: #fff; }
+  #menu .main, #note .main { background: var(--accent); color: #fff; font: 700 1.7vh/1.25 var(--font); letter-spacing: var(--tight); text-align: center; margin-top: .8vh; cursor: pointer; transition: background-color .14s linear; }
+  #menu .main:hover, #note .main:hover { background: #dc2044; }
+  #tip { padding: 1.3vh 1.6vh; max-width: 30vh; pointer-events: none; }
+  #tip b { font-size: 2.05vh; } #tip p { color: var(--t2); margin-top: .5vh; white-space: pre-line; font-size: 1.5vh; line-height: 1.4; }
+  #say { position: absolute; left: 50%; top: 9vh; transform: translate(-50%, -1vh); opacity: 0; background: var(--card); padding: 1.2vh 2vh; padding-inline-start: 4.1vh; border-radius: 2.4vh; font-weight: 700; letter-spacing: var(--tight); transition: opacity .2s linear, transform .22s var(--ease); z-index: 8; pointer-events: none; }
+  #say::before { content: ""; position: absolute; inset-inline-start: 1.9vh; top: calc(50% - .6vh); width: 1.2vh; height: 1.2vh; border-radius: 50%; background: var(--orange); }
+  #say.on { opacity: 1; transform: translate(-50%, 0); }
+
+  #note { position: absolute; left: 50%; top: 50%; width: 52vh; margin: -27vh 0 0 -26vh; padding: 2.4vh; background: linear-gradient(165deg, #2f2f35, #1a1a1d 72%); border-radius: 2.6vh; animation: rise .34s var(--ease); }
+  #note h2 { font-size: 2.75vh; margin-bottom: 1.6vh; }
+  #note textarea { display: block; width: 100%; height: 36vh; resize: none; padding: 1.8vh; background: var(--slot); box-shadow: inset 0 1px rgb(255 255 255 / .12); border-radius: 1.6vh; font-size: 1.7vh; line-height: 1.5; user-select: text; }
+  #note textarea:focus { box-shadow: inset 0 0 0 .18vh var(--t3); }
+  #note .main { width: 100%; padding: 1.35vh; border-radius: 1.6vh; margin-top: 1.4vh; }
+
+  /* Arabic, Hebrew: each part is read from the right. The player stays on the left, and the slots in the order of the keys 1 to 5. */
+  .grid { direction: ltr; }
+  .name, #tip b, #menu h3, #noteTitle, #rightTitle, #myName, #myJob, #say { unicode-bidi: plaintext; }
+  [dir=rtl] h2, [dir=rtl] h3 { line-height: 1.35; } [dir=rtl] .name { bottom: .5vh; }
+  [dir=rtl] .gauge i { transform-origin: 100% 0; }
+  [dir=rtl] #tip, [dir=rtl] #note h2 { text-align: right; }
+  [dir=rtl] #rightIcon svg { transform: scaleX(-1); }
+
+  /* The clothes, on each side of the character: clothes.js. */
+  #outfit { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s linear; } .open #outfit { opacity: 1; }
+  #note h2, .tabs button, .steps button, #next, .weight, .wear .all { text-transform: uppercase; }
+  .weight small { text-transform: none; }
+  .name { font-size: 1.25vh; left: .3vh; right: .3vh; }
+
+  /* Large items in raised slots, the one in use in red, the game seen in the middle. */
+  @property --plein { syntax: "<number>"; inherits: true; initial-value: 1; }
+  :root { --red: var(--chosen); }
+  #shade { background: linear-gradient(90deg, rgb(8 8 10 / .86), rgb(8 8 10 / .72) 26%, transparent 41%, transparent 59%, rgb(8 8 10 / .72) 74%, rgb(8 8 10 / .86)), linear-gradient(0deg, rgb(8 8 10 / .6), transparent 22%); }
+  #note h2 { font-family: var(--titles); font-weight: 800; font-style: italic; }
+  .weight { font: italic 800 2.75vh/1 var(--titles); } .weight small { font-size: 1.7vh; }
+  .cell::before, .cell.held::after, .cell.aim::after { border-radius: 1.3vh; }
+  .cell::before { background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 max(1px, .1vh) rgb(255 255 255 / .14); }   /* an empty slot: seen in full sun, still quiet */
+  .cell.full::before { background: var(--slot); box-shadow: inset 0 1px rgb(255 255 255 / .12), inset 0 0 0 1px rgb(255 255 255 / .03); } .cell.full:hover::before { background: linear-gradient(165deg, #50505b, #26262b 74%); }
+  .cell.held::before, .cell.held:hover::before { background: var(--red); box-shadow: inset 0 1px rgb(255 255 255 / .3); } .cell.held::after { inset: -.35vh; border: .16vh solid var(--accent); border-radius: 1.6vh; }
+  .cell img, .cell svg, #ghost img, #ghost svg { inset: 8% 12% 37%; width: 76%; height: 55%; } .cell img, #ghost img { filter: drop-shadow(0 .45vh .4vh rgb(0 0 0 / .4)); } .cell.full:hover img { transform: scale(1.06); } .cell img { transition: transform .2s var(--ease); }
+  .name { left: .4vh; right: .4vh; bottom: .55vh; height: 2.8vh; font-size: 1.32vh; line-height: 1.38vh; color: #ececf0; }
+  .count { right: .85vh; top: .7vh; font: italic 800 1.7vh/1 var(--titles); -webkit-text-stroke: .3vh #26262b; paint-order: stroke fill; } .held .count { -webkit-text-stroke-color: #a81031; }
+  .key { font: italic 800 calc(1.5vh * var(--size, 1))/2.1vh var(--titles); } .key.long { display: grid; align-content: center; width: min-content; font-size: calc(1.15vh * var(--size, 1)); line-height: 1; }
+  #give { background: linear-gradient(100deg, #8d0c25, rgb(42 13 19 / .92) 58%, rgb(24 24 27 / .8)); box-shadow: inset 0 1px rgb(255 255 255 / .1); } #give svg { background: none; } #give b { font: italic 800 2.05vh/1.1 var(--titles); text-transform: uppercase; } #give.aim { background: var(--red); }
+  #who b { font: italic 800 2.75vh/1 var(--titles); text-transform: uppercase; }
+  /* The picture in the middle of the room between the top of the slot and the name; the name, on one or two lines, at the bottom. */
+  .cell.full { display: flex; flex-direction: column; align-items: center; } .cell.full > svg { position: relative; inset: auto; flex: none; margin: auto 0; width: 57%; height: 40%; }
+  /* page.js gives the picture its size and its place: never under the key, the amount or the name. Behind, the color of its kind (items.lua). */
+  .cell.full > img, #ghost img { inset: auto; object-fit: fill; visibility: hidden; } .cell .key, .cell .count { z-index: 2; } .cell.full:not(.held) .key { background: #5c5c68; }
+  .cell.full:not(.held, .aim):has(img[data-kind=food])::before { --k: #e9b06a; }
+  .cell.full:not(.held, .aim):has(img[data-kind=care])::before { --k: #7fcf8d; }
+  .cell.full:not(.held, .aim):has(img[data-kind=weapon])::before { --k: #8ea9d8; }
+  .cell.full:not(.held, .aim):has(img[data-kind=tool])::before { --k: #62bfc6; }
+  .cell.full:not(.held, .aim):has(img[data-kind=paper])::before { --k: #b79be6; }
+  .cell.full:not(.held, .aim):has(img[data-kind=leisure])::before { --k: #e39ac4; }
+  .cell.full:not(.held, .aim):has(img[data-kind]:not([data-kind=""]))::before { background: radial-gradient(80% 62% at 50% 36%, color-mix(in srgb, var(--k) 30%, transparent), transparent), var(--slot); } .cell.full:not(.held, .aim):has(img[data-kind]:not([data-kind=""])):hover::before { background: radial-gradient(90% 72% at 50% 36%, color-mix(in srgb, var(--k) 46%, transparent), transparent), linear-gradient(165deg, #50505b, #26262b 74%); }
+  .cell.full .name { position: relative; inset: auto; bottom: auto !important; flex: none; margin-top: auto; width: calc(100% - .8vh); height: auto; max-height: 2.76vh; margin-bottom: .75vh; }
+  /* A name on two lines stays above the wear bar; long Russian words fit without being cut. */
+  .cell:has(.uses) .name { margin-bottom: .95vh; } :lang(ru) .name, :lang(uk) .name { font-size: 1.2vh; letter-spacing: -.02em; }
+
+  /* The clothes: seven rounds on each side, halfway between the character and the slots. Worn: a white ring. Taken off: dim. Vest: the ring tells what is left of it. */
+  .wear { position: absolute; top: 18.9vh; height: 66.6vh; width: 13vh; margin-left: -6.5vh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; pointer-events: auto; }
+  .w0 { left: calc(50% - 24.6vh); } .w1 { left: calc(50% + 24.6vh); }
+  .piece { --plein: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: .55vh; color: #fff; cursor: pointer; transition: opacity .16s linear; }
+  .piece span { position: relative; display: grid; place-items: center; width: 5.8vh; height: 5.8vh; border-radius: 50%; background: rgb(13 13 16 / .66); transition: background-color .14s linear; }
+  .piece span::before { content: ""; position: absolute; inset: 0; padding: .36vh; border-radius: inherit; background: conic-gradient(var(--a, #fff) calc(var(--plein) * 360deg), rgb(255 255 255 / .2) 0); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; } .piece svg { width: 3.2vh; height: 3.2vh; fill: currentColor; }
+  .piece b { max-width: 100%; font: 700 1.5vh/1.15 var(--font); text-align: center; white-space: nowrap; -webkit-text-stroke: max(1.4px, .15vh) rgb(0 0 0 / .6); paint-order: stroke fill; }
+  .piece[data-id=vest] { --a: #ff2f64; } .piece.off, .piece.none { --plein: 0; } .piece.off svg { opacity: .42; } .piece.off b { color: #c3c3ca; } .piece.none { opacity: .34; cursor: default; }
+  .piece:is(.on, .off):hover span { background: rgb(58 58 66 / .92); } .piece:is(.on, .off)[data-id]:hover b { font-size: 0; } .piece:is(.on, .off)[data-id]:hover b::after { content: attr(data-do); font-size: 1.5vh; }
+  .piece.all { --a: rgb(255 255 255 / .2); } .wait button:not(.now) { opacity: .4; } .wait button { cursor: default; }
+  @media (max-aspect-ratio: 159/100) { .wear { width: 5.4vh; margin-left: -2.7vh; } .w0 { left: calc(50% - 50vw + 57.7vh); } .w1 { left: calc(50% + 50vw - 57.7vh); } .piece b { display: none; } .piece span { width: 4.6vh; height: 4.6vh; } .piece svg { width: 2.6vh; height: 2.6vh; } }
+  .wear .all { text-transform: none; } /* Nothing there: the round stays as dark as the others, to be read on a bright sky. Only the drawing is dim. */ .piece.none { opacity: 1; } .piece.none svg { opacity: .3; } .piece b { -webkit-text-stroke-width: max(2px, .24vh); -webkit-text-stroke-color: rgb(9 9 11 / .82); text-shadow: 0 0 .7vh rgb(0 0 0 / .85); } .piece.none b { color: #dcdce1; }
+  .piece:is(.off, .none) span::before { background: rgb(255 255 255 / .2); }
+  /* The slot aimed at, even a full one under the mouse. */
+  .cell.aim::before, .cell.full.aim::before, .cell.full.aim:hover::before { background: linear-gradient(165deg, #4b4b54, #35353b 72%); }
+  /* The letters of Arabic go lower. Letters that go low, or lean out of the line, are not cut. */
+  [dir=rtl] .head h2 { line-height: 1.22; } [dir=rtl] .sub { line-height: 1.1; margin: 0; } [dir=rtl] #give b { line-height: 1.4; } [dir=rtl] #give span { display: block; line-height: 1.1; }
+  .head h2, #give b { padding: .5vh .3vh; margin: -.5vh -.3vh; }
+</style>
+</head>
+<body>
+<div id="screen" hidden>
+  <div id="shade"></div>
+  <section class="side" id="left">
+    <div class="head">
+      <div class="tile m-square"><svg viewBox="0 0 24 24"><path d="M8 5a4 4 0 0 1 8 0h1a3 3 0 0 1 3 3v4H4V8a3 3 0 0 1 3-3Zm2 0h4a2 2 0 0 0-4 0ZM4 14h5v2h6v-2h5v7H4Z"/></svg></div>
+      <div><h2 class="m-title" data-text="title"></h2><p class="sub m-sub" data-text="sub"></p></div>
+      <div class="weight" id="leftWeight"></div>
+    </div>
+    <div class="gauge"><i id="leftGauge"></i></div>
+    <div class="scroll"><div class="grid" id="bag"></div></div>
+    <div class="quick"><b class="m-section" data-text="quick"></b> <span class="m-detail" id="keys"></span></div>
+    <div class="grid" id="quick"></div>
+  </section>
+  <section class="side" id="right">
+    <div class="head">
+      <div class="tile m-square gray" id="rightIcon"></div>
+      <div><h2 class="m-title" id="rightTitle"></h2><p class="sub m-sub" id="rightSub"></p></div>
+      <div class="weight" id="rightWeight"></div>
+    </div>
+    <div class="gauge" id="rightBar"><i id="rightGauge"></i></div>
+    <div id="give" hidden><svg viewBox="0 0 24 24"><path d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9ZM3 21c.6-5 4.200-7 9-7s8.400 2 9 7Z"/></svg><div><b id="giveTo"></b><span data-text="give_sub"></span></div></div>
+    <div class="scroll"><div class="grid" id="other"></div></div>
+  </section>
+  <div id="outfit"></div>
+  <div id="who"><b id="myName"></b><p id="myJob"></p></div>
+  <div id="help" class="m-help">
+    <span><b class="m-key" data-text="help_drag"></b><span data-text="help_drag_do"></span></span>
+    <span><b class="m-key" data-text="help_right"></b><span data-text="help_right_do"></span></span>
+    <span><b class="m-key" data-text="help_shift"></b><span data-text="help_shift_do"></span></span>
+    <span><b class="m-key" data-text="help_close"></b><span data-text="help_close_do"></span></span>
+  </div>
+  <div id="ghost" hidden></div><div id="tip" hidden></div><div id="menu" hidden></div><div id="say"></div>
+</div>
+<form id="note" hidden><h2 id="noteTitle"></h2><textarea id="noteText" maxlength="1000" spellcheck="false"></textarea><button class="main" data-text="save"></button></form>
+<script src="page.js"></script><script src="clothes.js"></script>
+</body>
+</html>
