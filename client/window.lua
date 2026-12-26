@@ -62,7 +62,10 @@ local function closest()
   for _, p in ipairs(GetActivePlayers()) do
     if p ~= PlayerId() then
       local far = #(me - GetEntityCoords(GetPlayerPed(p)))
-      if far <= d then best, d = { id = GetPlayerServerId(p), name = GetPlayerName(p) }, far end
+      if far <= d then
+        local id, name = GetPlayerServerId(p), GetPlayerName(p)
+        best, d = { id = id, name = ZEX.ShownName and ZEX.ShownName(id, name) or name }, far
+      end
     end
   end
   return best
@@ -150,8 +153,12 @@ local mapHidden = false
 local function hideMap(on)
   if on == mapHidden then return end
   mapHidden = on
-  if on then DisplayRadar(false)
-  elseif SixM.SetMinimapMode then SixM.SetMinimapMode('player') else DisplayRadar(true) end
+  -- In a thread of ours: ZexM keeps this request under the name of the resource that calls. Opened by exports.zex_inventory:Open() from
+  -- another resource and closed with the key, it was hidden by one and given back by the other: the minimap never came back.
+  CreateThread(function()
+    if on then DisplayRadar(false)
+    elseif SixM.SetMinimapMode then SixM.SetMinimapMode('player') else DisplayRadar(true) end
+  end)
 end
 
 function CloseInventory()

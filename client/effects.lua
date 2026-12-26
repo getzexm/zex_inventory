@@ -49,7 +49,7 @@ function Prompt(place, key, text)
   if not text and not cards[place] then return end
   cards[place] = text and { key = key, text = text } or nil
   local list = {}
-  for _, name in ipairs({ 'ground', 'search', 'trunk' }) do list[#list + 1] = cards[name] end
+  for _, name in ipairs({ 'ground', 'search', 'loot', 'trunk' }) do list[#list + 1] = cards[name] end
   if #list == 0 then return ZEX.HidePrompt() end
   if ZEX.ShowPrompt(list) or not text then return end
   BeginTextCommandDisplayHelp('STRING')

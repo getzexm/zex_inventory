@@ -155,6 +155,7 @@ ZEX.RegisterServerCallback('zex_inventory:write', function(src, slot, text)
   if not d or not d.use or not d.use.note or type(text) ~= 'string' then return false end
   local data = item.data or {}
   text = text:gsub('[\0-\31\127]', function(c) return c == '\n' and c or '' end)
+  if ZEX.RefusesLink and ZEX.RefusesLink(src, text) then return true end   -- already told
   data.text = text ~= '' and text:sub(1, utf8.offset(text, 1001) and utf8.offset(text, 1001) - 1 or #text) or nil
   return player.setItemData(slot, data)
 end)

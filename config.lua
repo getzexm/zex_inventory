@@ -18,3 +18,4 @@ Config.DiceDistance = 8.0      -- who sees the dice, the coin or the card that i
 Config.GroundSeen = 60.0       -- in metres: farther, nothing is drawn
 Config.GroundMost = 40         -- objects drawn at the same time, the closest first
 Config.GroundReach = 2.0       -- in metres, to take it
+Config.LootHour = 20          -- the weapons the game lays down itself (set 6m_ramasser_jeu 1: on): how many one player can take in an hour

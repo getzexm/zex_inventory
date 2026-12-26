@@ -5,6 +5,22 @@ local hold, last
 -- Is this weapon in hand for the inventory?
 function Holds(spec) return hold ~= nil and hold.spec == spec end
 
+-- A weapon in hand; and the game no longer has it: thrown, or fallen.
+function HoldsWeapon() return hold ~= nil and hold.serial ~= nil end
+local watched, seeking = {}, {}   -- the weapons this file looks after; the ones just gone from the hand, not found yet
+function HandFalls() return next(seeking) ~= nil or HoldsWeapon() and not hold.dropped and not HasPedGotWeapon(PlayerPedId(), hold.spec, false) end
+
+-- Never found, and its item is back in the inventory: if it shows up later, it is not one more to take (client/loot.lua).
+local strays = {}
+function IsStray(model, at)
+  for i = #strays, 1, -1 do
+    local one = strays[i]
+    if GetGameTimer() - one.t > 60000 then table.remove(strays, i)
+    elseif one.model == model and #(one.at - at) <= 30.0 then table.remove(strays, i) return true end
+  end
+  return false
+end
+
 local function report()
   local ped = PlayerPedId()
   if not hold or not hold.reserve or not HasPedGotWeapon(ped, hold.spec, false) then return end
@@ -30,8 +46,9 @@ local function lost(h)
   return true
 end
 local function watch(h)
-  CreateThread(function()
-    local had, gone, turn = false, 0, 0
+  watched[h] = true
+  local had, gone, turn = false, 0, 0
+  local function look()
     if SixM.IgnoreGroundWeapons then SixM.IgnoreGroundWeapons(FAR) end   -- the ones of others, before mine can fall
     while hold == h and not h.dropped do
       Wait(250)
@@ -49,7 +66,7 @@ local function watch(h)
             Wait(500)
             if hold and (not h.model or hold.spec == h.spec) then return end   -- it could be the new one
             local object = SixM.GetFallenWeapon(h.model, FAR)
-            if object ~= 0 then return Falls(h.name, object, h.spec)(false) end
+            if object ~= 0 then h.dropped = true return Falls(h.name, object, h.spec)(false) end
           end
           return
         end
@@ -60,12 +77,20 @@ local function watch(h)
       if lost(h) then return end
       Wait(250)
     end
+  end
+  CreateThread(function()
+    look()
+    if not h.dropped and h.model and (gone > 0 or h.away or IsEntityDead(PlayerPedId())) then
+      strays[#strays + 1] = { model = h.model, at = GetEntityCoords(PlayerPedId()), t = GetGameTimer() }
+    end
+    watched[h], seeking[h] = nil, nil
   end)
 end
 
 RegisterNetEvent('zex_inventory:hold', function(h)
   report()
   if hold and hold.serial and not HasPedGotWeapon(PlayerPedId(), hold.spec, false) then hold.away = true end
+  if hold and watched[hold] then seeking[hold] = true end   -- until its look is over
   hold, last = h, nil
   ShowHand(h)
   if h and h.serial and SixM.GetFallenWeapon then watch(h) end

@@ -2,7 +2,7 @@
 
 The inventory of ZEX: the window, 218 items that work, weapons, ammo, bags, trunks and gloveboxes. It needs `zexframework`.
 
-A resource for [ZexM](https://getzexm.com) servers. Version `0.6.0`, the one that comes with ZexM 0.4.2. It is public and you can modify it: see [the license](#license).
+A resource for [ZexM](https://getzexm.com) servers. Version `0.6.0`, the one that comes with ZexM 0.4.4. It is public and you can modify it: see [the license](#license).
 
 > [!WARNING]
 > The ZEX resources are still in beta. Names and settings can change between two versions.
@@ -38,6 +38,8 @@ ensure zex_inventory
 
 An item on the ground, placed or dropped: aim at it with `zex_target` (Alt) to take it. Without `zex_target`, or with `Config.Resources.Target = ''` in zexframework: the prompt of `zex_interact`, **E** to take it. A bag keeps what is inside and can be searched where it is (aim at it, or **G**), one player at a time; it closes when they walk away. Each game draws the ones closer than 60 m, 40 at most. How many there can be, and how long they stay: `Config.GroundMax`, `GroundMaxPlayer` and `GroundMinutes` of zexframework. Thrown away, it lands on the ground in front of the player, even from the air. A weapon that the game itself lets fall (thrown, knocked down, dead) goes to the ground too, and everyone sees it where it stopped.
 
+The weapons the game itself lays down, those of the passers-by and of the map, are taken the same way. It is off by default: `set 6m_ramasser_jeu 1` in `config.cfg` turns it on, at any time. The server decides: one player gets it, it leaves the ground for everyone, and it comes without rounds. A weapon that a player near there just had is refused, so none is there twice. `Config.LootHour`: how many a player can take in an hour, 20 as delivered. The models are in `loot_models.lua`. Some models serve several weapons: the simplest one is given.
+
 In the window: drag, right click for the options, Shift + click to send across.
 
 Around the character, what they wear: a click takes a piece off, another click puts it back. `Config.Undress = false` in `zex_character` hides it.
@@ -69,6 +71,8 @@ Both are in the README of zexframework, "Another inventory". What leaves with th
 | `exports.zex_inventory:DropFromHand(slot, count)` | drops an item; the weapon in hand really falls from it. `true`, or `false` and why |
 | `exports.zex_inventory:GetVestPlace()` | the place of the clothes used by the vest that is worn, or `nil` |
 | `exports.zex_inventory:IsVestBusy()` | `true` while a vest is being put on or taken off |
+| `exports.zex_inventory:IsVestBusy()` | `true` while a vest is being put on or taken off: wait before another gesture |
+| `exports.zex_inventory:ShowFallen(name, object)` | an object your script just let fall, while its item reaches the ground (`name`: the item). It is shown by the inventory then; without an item after 6 seconds, it is deleted |
 | `AddEventHandler('zex_inventory:onOpen', function(open) end)` | the window opens (`true`) or closes. `zex:onInventoryOpen` says the same for any inventory: prefer it |
 
 A stash opened with `player.openStash(name, coords)` opens the window by itself.
@@ -77,6 +81,16 @@ A stash opened with `player.openStash(name, coords)` opens the window by itself.
 |---|---|
 | `exports.zex_inventory:GiveVehicleKey(id, network id)` | the key of a vehicle |
 | `exports.zex_inventory:IsCuffed(id)`, `SetCuffed(id, yes)` | handcuffs, kept for older scripts: they call `ZEX.IsCuffed` and `ZEX.SetCuffed` of zexframework |
+
+```lua
+-- client: closes the window, then drops one item of slot 1
+if exports.zex_inventory:IsOpen() then exports.zex_inventory:Close() end
+local ok, why = exports.zex_inventory:DropFromHand(1, 1)
+-- server
+exports.zex_inventory:GiveVehicleKey(source, NetworkGetNetworkIdFromEntity(vehicle))
+```
+
+To give, take or count items, use the player of zexframework (`player.addItem`, `removeItem`, `getItemCount`: its README). What the bins give by luck, and its exports: README of `zex_actions`, "What a search finds" and "For your resources".
 
 ## Report a problem
 

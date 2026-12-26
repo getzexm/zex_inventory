@@ -31,6 +31,14 @@ function Hands.Held(src)
   return item and { label = item.label, slot = item.slot } or nil
 end
 
+-- Is one of these weapons in their hand, or was it a moment ago? gone: only the one that just left it.
+local JUST, LATER = 10000, 60000   -- milliseconds
+function Hands.Had(src, names, gone)
+  local h, l = held[src], left[src]
+  if h and not gone and names[h.item] then return true end
+  return l ~= nil and names[l.item] == true and GetGameTimer() - l.away < (gone and JUST or LATER)
+end
+
 function Hands.PutAway(src)
   local h = held[src]
   if not h then return end
@@ -63,6 +71,8 @@ function Hands.Take(src, item, spec, weapon)
   if h.ammo then
     h.reserve = player.getItemCount(h.ammo)
     h.n = nextNumber()
+    -- What they can fire: the server counts the rounds it sees.
+    if SixM.SetAmmoAllowance then SixM.SetAmmoAllowance(src, spec, h.clip + h.reserve) end
   end
   TriggerClientEvent('zex_inventory:hold', src, { n = h.n, spec = h.spec, reserve = h.reserve,
     name = h.item, serial = h.serial, model = weapon and weapon.model or nil, label = item.label, slot = item.slot })
@@ -139,6 +149,7 @@ local function follow(src)
   local change = player.getItemCount(h.ammo) - h.reserve
   if change == 0 then return end
   h.reserve, h.n = h.reserve + change, nextNumber()
+  if change > 0 and SixM.AddAmmoAllowance then SixM.AddAmmoAllowance(src, h.spec, change) end
   if h.seen then h.seen = math.max(0, h.seen + change) end
   TriggerClientEvent('zex_inventory:reserve', src, h.n, change)
 end

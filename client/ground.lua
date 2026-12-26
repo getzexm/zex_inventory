@@ -48,7 +48,7 @@ local function words(d) return d.count > 1 and ('%d × %s'):format(d.count, d.la
 
 -- Something long, like a bat: its two ends, so that any part of it can be aimed at.
 local LONG = 0.5                                  -- metres
-local function endsOf(object)
+function EndsOf(object)
   if not object or object == 0 or not DoesEntityExist(object) or not GetOffsetFromEntityInWorldCoords then return nil end
   local low, high = GetModelDimensions(GetEntityModel(object))
   local size, side = high - low, 'x'
@@ -68,7 +68,7 @@ local function aimAt(d)
   local at = GroundOf(d)
   local l = { { text = T('take_back', words(d)), icon = 'hand', distance = REACH, condition = aims, action = function() ask('PickupItem', d) end } }
   if d.bag then l[2] = { text = T('search', d.label), icon = 'search', distance = REACH, condition = aims, action = function() ask('OpenDrop', d) end } end
-  return ZEX.AddTarget({ coords = { x = at.x, y = at.y, z = at.z + (d.turn and 0.05 or 0.2) }, radius = 0.5, ends = endsOf(shown[d.id]) }, l)
+  return ZEX.AddTarget({ coords = { x = at.x, y = at.y, z = at.z + (d.turn and 0.05 or 0.2) }, radius = 0.5, ends = EndsOf(shown[d.id]) }, l)
 end
 local function aimAgain(d)
   if not aimed[d.id] then return end
@@ -119,6 +119,15 @@ function Falls(name, object, spec)
     end)
   end
 end
+-- Something else than a weapon that the game let fall, waiting for its item: exports.zex_inventory:ShowFallen(name, object).
+exports('ShowFallen', function(name, object)
+  local mine = { name = name, object = object }
+  falling = mine
+  SetTimeout(6000, function()
+    if falling == mine then falling = nil end
+    if not mine.taken and DoesEntityExist(object) then delete(object) end
+  end)
+end)
 -- It fell by itself: the choice of zex_target goes with it while it rolls. The server is told, so the others see it there too. Once it
 -- lies still it does not move any more, the same for everyone.
 local ROLLS, AWAY, HIGH = 20000, 30.0, 10.0       -- milliseconds, metres, metres above, at most
