@@ -118,6 +118,13 @@ AddEventHandler('sixm:keyMappingChanged', function()
   SendNUIMessage({ action = 'quickKeys', keys = keys, names = names })
 end)
 
+-- F1 to F12, ALT and the mouse never reach the page: ZexM tells us, and the page does what it does with the other keys.
+AddEventHandler('sixm:keyInPage', function(command)
+  if open ~= 'window' then return end
+  local slot = tonumber(command:match('^zex_slot_(%d+)$'))
+  if slot or command == 'zex_inventory' then SendNUIMessage({ action = 'pressed', slot = slot }) end
+end)
+
 -- What is in hand, from the server: the window shows its slot. The first one of the session says how to put it away.
 local hand, told = nil, false
 function ShowHand(h)

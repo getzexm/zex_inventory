@@ -170,7 +170,7 @@ Items = {
   lucky_coin       = { kind = 'leisure', weight = 10, max = 1, model = 'prop_am_25cent_01a', use = { roll = 'coin', tool = true } },
   playing_cards    = { kind = 'leisure', weight = 100, max = 1, model = 'prop_am_playing_cards_01a', use = { roll = 'card', tool = true } },
 
-  -- Devices: ready for the resource that gives them a screen. It calls ZEX.RegisterUsableItem('phone', …)
+  -- Devices. The phone opens zex_phone (server.cfg). Another phone, or the others: ZEX.RegisterUsableItem('phone', …) in your script
   phone            = { kind = 'tool', weight = 200, max = 1, stack = 1, model = 'prop_am_smartphone_01a' },
   radio            = { kind = 'tool', weight = 400, max = 1, stack = 1, model = 'prop_am_walkie_talkie_01a' },
   tablet           = { kind = 'tool', weight = 600, max = 1, stack = 1, model = 'prop_am_tablet_01a' },

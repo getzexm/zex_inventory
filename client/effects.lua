@@ -64,3 +64,17 @@ CreateThread(function()
   cuffed = on == true
   if cuffed then CloseInventory() end
 end)
+
+-- The item phone: takes zex_phone out, or puts it away.
+RegisterNetEvent('zex_inventory:phone', function()
+  local ok, done = pcall(function()
+    local phone = exports.zex_phone
+    if phone:isOpen() then phone:close() return true end
+    return phone:open()
+  end)
+  if ok and done then return end
+  -- In a vehicle, dead, in the pause menu, or while it goes away: not now. Otherwise it cannot open here at all: said as it is. F8 has the reason.
+  local ped = PlayerPedId()
+  local later = IsPedInAnyVehicle(ped, false) or IsEntityDead(ped) or IsPauseMenuActive() or (SixM.IsHoldingPhone and SixM.IsHoldingPhone())
+  ZEX.Notify(T(not ok and 'unavailable' or later and 'not_now' or 'no_phone'), 'error')
+end)

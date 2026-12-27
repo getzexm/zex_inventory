@@ -2,7 +2,7 @@
 
 The inventory of ZEX: the window, 218 items that work, weapons, ammo, bags, trunks and gloveboxes. It needs `zexframework`.
 
-A resource for [ZexM](https://getzexm.com) servers. Version `0.6.0`, the one that comes with ZexM 0.4.4. It is public and you can modify it: see [the license](#license).
+A resource for [ZexM](https://getzexm.com) servers. Version `0.6.0`, the one that comes with ZexM 0.4.5. It is public and you can modify it: see [the license](#license).
 
 > [!WARNING]
 > The ZEX resources are still in beta. Names and settings can change between two versions.

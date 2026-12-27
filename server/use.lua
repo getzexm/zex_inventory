@@ -147,6 +147,21 @@ AddEventHandler('zex:itemByCommand', function(src, name, count)
   if not ok then Say(src, 'error', why) end
 end)
 
+-- The phone, when no script has taken the item with ZEX.RegisterUsableItem('phone', …): it opens zex_phone. Without zex_phone,
+-- the player is told, and the owner reads once in the console what to turn on.
+local toldOwner = false
+AddEventHandler('zex:itemNoUse', function(src, item)
+  if item.name ~= 'phone' then return end
+  CancelEvent()
+  if ZEX.IsDead(src) then return Say(src, 'error', 'not_now') end
+  if ZEX.IsCuffed(src) then return Say(src, 'error', 'hands_tied') end
+  if GetResourceState('zex_phone') == 'started' then return TriggerClientEvent('zex_inventory:phone', src) end
+  Say(src, 'error', 'no_phone')
+  if toldOwner then return end
+  toldOwner = true
+  print('^3zex_inventory: a player used their phone, and nothing opens it. In server.cfg, remove the # in front of "ensure zex_phone", then start the server again. The line 6m_telephone of config.cfg does not change this. With another phone: ZEX.RegisterUsableItem(\'phone\', …) in its script.^7')
+end)
+
 -- The player writes on a note or a notebook.
 ZEX.RegisterServerCallback('zex_inventory:write', function(src, slot, text)
   local player = ZEX.GetPlayer(src)
@@ -171,6 +186,7 @@ for name, d in pairs(Items) do
 end
 for name, d in pairs(Weapons) do info[name] = { verb = 'hold', clip = d.clip, ammo = d.ammo, kind = 'weapon' } end
 for name in pairs(Ammo) do info[name] = { kind = 'weapon' } end
+if info.phone then info.phone.verb = 'use' end
 
 ZEX.RegisterServerCallback('zex_inventory:start', function(src)
   return ZEX.IsCuffed(src), { items = info, settings = ZEX.GetItemSettings() }

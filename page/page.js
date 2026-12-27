@@ -116,6 +116,8 @@ function writeDigit(e, sure) {
 // The slot of the key pressed in the window.
 const PRESSED = { SPACE: ' ', RETURN: 'Enter', BACK: 'Backspace', DELETE: 'Delete', HOME: 'Home', END: 'End', PAGEUP: 'PageUp', PAGEDOWN: 'PageDown', LEFT: 'ArrowLeft', RIGHT: 'ArrowRight', UP: 'ArrowUp', DOWN: 'ArrowDown' };
 function slotOf(e) {
+  const pad = /^Numpad\d$/.test(e.zexmPlace || '') ? quickNames.indexOf(e.zexmPlace.toUpperCase()) + 1 : 0;   // chosen on the numeric keypad
+  if (pad && pad <= QUICK) return pad;
   for (let slot = 1; slot <= QUICK; slot++) {
     const shown = String(keyOf(slot) || ''), p = e.key.toUpperCase();
     if (shown && (p === shown.toUpperCase() || /^\d$/.test(shown) && digitOf(e) === shown || p > '~' && e.zexmPlace === `Key${shown}` || e.key === PRESSED[quickNames[slot - 1]])) return slot;
@@ -432,6 +434,12 @@ const on = {
     for (let i = 1; i <= QUICK; i++) draw('player', i);
     showHand();
   },
+  // A key the page never receives (F1, ALT, the mouse): a slot, or without a slot the key that closes the window.
+  pressed({ slot }) {
+    if (mode !== 'window' || writing()) return;
+    if (!slot) { call('close'); close(); }
+    else if (slot <= QUICK && sides.player.items[slot]) use(slot);
+  },
   slots({ zone, slots }) {
     for (const o of slots) put(zone, o.slot, o.count > 0 ? o : null);
     weights(zone);
@@ -448,10 +456,11 @@ const on = {
 };
 addEventListener('message', ({ data }) => { if (data && (mode || data.action === 'open' || data.action === 'note')) on[data.action]?.(data); });
 $('note').addEventListener('submit', e => { e.preventDefault(); call('write', { slot: note, text: $('noteText').value }); });
+const writing = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
 addEventListener('keydown', e => {
   if (!mode) return;
   if (e.key === 'Escape' && !$('menu').hidden) return closeMenu();
-  const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  const typing = writing();
   if (e.key === 'Escape' || e.key === 'Tab' && !typing) { e.preventDefault(); call('close'); close(); }
   else if (mode === 'window' && !typing) {
     const slot = slotOf(e);
