@@ -6,7 +6,7 @@ lua54 'yes'
 
 name 'zex_inventory'
 description 'The inventory: the window, food, care, bags, tools, weapons, ammo, trunks'
-version '0.6.0'
+version '0.6.1'
 
 dependency 'zexframework'
 

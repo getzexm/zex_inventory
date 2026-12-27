@@ -189,7 +189,7 @@ local function create(d)
   end
   local at, h, shape = GroundOf(d), d.heading or 0.0, nil
   local function one(model)
-    local object = model and IsModelInCdimage(model) and SixM.CreateObject(model, at.x, at.y, at.z, h) or 0
+    local object = model and IsModelInCdimage(model) and ZexM.CreateObject(model, at.x, at.y, at.z, h) or 0
     if object == 0 then return false end
     shape = model
     return object
@@ -241,7 +241,7 @@ local function look(mine)
   for _, d in ipairs(items) do l[#l + 1] = { d, #(me - GroundOf(d)) } end
   for _, d in ipairs(items) do here[d.id] = true end
   table.sort(l, function(a, b) return a[2] < b[2] end)
-  for i = 1, SixM.CreateObject and math.min(#l, MOST) or 0 do
+  for i = 1, ZexM.CreateObject and math.min(#l, MOST) or 0 do
     local d = l[i][1]
     if l[i][2] > SEEN then break end
     wanted[d.id] = true

@@ -196,7 +196,7 @@ end)
 
 -- exports.zex_inventory:GiveVehicleKey(source, network id of the vehicle)
 exports('GiveVehicleKey', function(src, id)
-  local v, player = SixM.GetNetworkVehicle and SixM.GetNetworkVehicle(id), ZEX.GetPlayer(src)
+  local v, player = ZexM.GetNetworkVehicle and ZexM.GetNetworkVehicle(id), ZEX.GetPlayer(src)
   if not v or not v.key or not player then return false end
   return player.addItem('car_key', 1, { vehicle = v.key })
 end)

@@ -37,7 +37,7 @@ end
 local LOST, FAR = 20, 30.0                        -- looks, one every quarter of a second; metres
 local function lost(h)
   if h.dropped then return true end
-  local object = SixM.GetFallenWeapon and SixM.GetFallenWeapon(h.model, FAR) or 0
+  local object = ZexM.GetFallenWeapon and ZexM.GetFallenWeapon(h.model, FAR) or 0
   if object == 0 then return false end
   h.dropped = true
   local done = Falls(h.name, object, h.spec)
@@ -49,13 +49,13 @@ local function watch(h)
   watched[h] = true
   local had, gone, turn = false, 0, 0
   local function look()
-    if SixM.IgnoreGroundWeapons then SixM.IgnoreGroundWeapons(FAR) end   -- the ones of others, before mine can fall
+    if ZexM.IgnoreGroundWeapons then ZexM.IgnoreGroundWeapons(FAR) end   -- the ones of others, before mine can fall
     while hold == h and not h.dropped do
       Wait(250)
       if hold ~= h or h.dropped then break end
       if HasPedGotWeapon(PlayerPedId(), h.spec, false) then
         had, gone, turn = true, 0, turn + 1
-        if turn % 4 == 1 and SixM.IgnoreGroundWeapons then SixM.IgnoreGroundWeapons(FAR) end
+        if turn % 4 == 1 and ZexM.IgnoreGroundWeapons then ZexM.IgnoreGroundWeapons(FAR) end
       elseif had then
         gone = gone + 1
         if gone > 1 and lost(h) then return end
@@ -65,7 +65,7 @@ local function watch(h)
           for _ = 1, 20 do
             Wait(500)
             if hold and (not h.model or hold.spec == h.spec) then return end   -- it could be the new one
-            local object = SixM.GetFallenWeapon(h.model, FAR)
+            local object = ZexM.GetFallenWeapon(h.model, FAR)
             if object ~= 0 then h.dropped = true return Falls(h.name, object, h.spec)(false) end
           end
           return
@@ -93,7 +93,7 @@ RegisterNetEvent('zex_inventory:hold', function(h)
   if hold and watched[hold] then seeking[hold] = true end   -- until its look is over
   hold, last = h, nil
   ShowHand(h)
-  if h and h.serial and SixM.GetFallenWeapon then watch(h) end
+  if h and h.serial and ZexM.GetFallenWeapon then watch(h) end
   if not h or not h.reserve then return end
   local ped = PlayerPedId()
   SetPedAmmo(ped, h.spec, h.reserve)
@@ -118,11 +118,11 @@ end)
 -- that one. Nothing in hand, or an older ZexM: the server only.
 function DropFromHand(slot, count)
   local h, object = hold, 0
-  if SixM.DropWeapon and h and h.serial then
+  if ZexM.DropWeapon and h and h.serial then
     for _, o in ipairs(ZEX.GetInventory().items) do
       if o.slot == slot and o.name == h.name and o.data and o.data.serial == h.serial then
         report()   -- the last rounds: the game does not know them any more after this
-        object = SixM.DropWeapon() or 0
+        object = ZexM.DropWeapon() or 0
         h.dropped = object ~= 0 or nil
         break
       end
@@ -142,5 +142,5 @@ exports('DropFromHand', DropFromHand)
 -- The weapons of the save of the game are not items.
 CreateThread(function()
   while not ZEX.HasArrived() do Wait(500) end
-  if SixM.GetPlayerWeapons then RemoveAllPedWeapons(PlayerPedId(), true) end
+  if ZexM.GetPlayerWeapons then RemoveAllPedWeapons(PlayerPedId(), true) end
 end)

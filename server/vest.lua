@@ -60,7 +60,7 @@ end
 -- game, so keep() never takes it for more than what is written here, and anything but 0 to 100 is ignored.
 local ENDED, SECONDS = { ok = true, none = true }, 3
 local function gesture(src, w, o)
-  local state, left = Ask(SixM.RemovePlayerArmour, src, o)
+  local state, left = Ask(ZexM.RemovePlayerArmour, src, o)
   if worn[src] ~= w then return true end              -- it came off meanwhile, or the player left
   if state == 'ok' and math.type(left) == 'integer' and left <= 100 then keep(src, w, left) end
   if ENDED[state] then
@@ -99,7 +99,7 @@ function Vest.TakeOff(src, use, item)
   worn[src] = nil
   return true
 end
-function Vest.HasGesture() return type(SixM.RemovePlayerArmour) == 'function' end
+function Vest.HasGesture() return type(ZexM.RemovePlayerArmour) == 'function' end
 
 -- Other clothes took its place, or it came off after ZexM stopped waiting: the player's game says so. Its word alone
 -- frees nothing: ZexM takes off at once what would be left, and the vest stays marked until it has.
@@ -120,7 +120,7 @@ local ONE_TRY = 6
 local function putOn(src, left, o)
   local answer = promise.new()
   local state
-  SixM.AddPlayerArmour(src, left, o, function(r)
+  ZexM.AddPlayerArmour(src, left, o, function(r)
     if state == 'late' then return r == 'ok' and CreateThread(function() ask(src, 'late') end) end
     state = r
     answer:resolve(r)
@@ -154,7 +154,7 @@ local function useVest(src, use, item)
     if not player.setItemData(item.slot, data) then return false, 'not_now' end
   end
   if not ask(src, 'ready') then return false, 'vest_no_fit' end
-  if not SixM.AddPlayerArmour then return false, 'unavailable' end
+  if not ZexM.AddPlayerArmour then return false, 'unavailable' end
   local state = putOn(src, left, GestureOptions(use, item))
   if state == 'late' or state == 'unavailable' then
     TriggerClientEvent('zex_inventory:vest', src, nil, 'none')

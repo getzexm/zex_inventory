@@ -25,7 +25,7 @@ function BodyState(state, what) return state == 'full' and what .. '_full' or BO
 local function body(call, what)
   return { gesture = true, act = function(src, use, item)
     local food = use.gesture == 'eat' or use.gesture == 'drink'
-    local state = Ask(SixM[call], src, use[what], GestureOptions(use, item, food))
+    local state = Ask(ZexM[call], src, use[what], GestureOptions(use, item, food))
     if state == 'full' and food then
       TriggerClientEvent('zex_inventory:using', src, item.label, use.time)
       Wait((use.time or 0) * 1000)
@@ -49,7 +49,7 @@ Effects.food = { gesture = true, before = function(src, use, item)
   until left <= 0
   return true
 end, act = function(src, use)
-  if (use.health or 0) > 0 then Ask(SixM.AddPlayerHealth, src, use.health, {}) end
+  if (use.health or 0) > 0 then Ask(ZexM.AddPlayerHealth, src, use.health, {}) end
   for _, name in ipairs({ 'hunger', 'thirst' }) do
     if use[name] then ZEX.AddStatus(src, name, use[name]) end
   end
@@ -67,7 +67,7 @@ Effects.armour = {
   end,
   act = function(src, use, item, w)
     local points = math.min(use.armour, w.most - w.armour)
-    local state = Ask(SixM.AddPlayerArmour, src, points, GestureOptions(use, item))
+    local state = Ask(ZexM.AddPlayerArmour, src, points, GestureOptions(use, item))
     if state ~= 'ok' then return false, BodyState(state, 'armour') end
     Vest.Add(src, points)
     return true

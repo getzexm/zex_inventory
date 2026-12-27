@@ -63,9 +63,9 @@ end
 local function look()
   if HandFalls() then return end         -- the one that is falling is theirs: hands.lua finds it
   local armed = HoldsWeapon()
-  if armed then SixM.IgnoreGroundWeapons(0.01) end
+  if armed then ZexM.IgnoreGroundWeapons(0.01) end
   for _ = 1, 5 do
-    local object = SixM.GetFallenWeapon(nil, NEAR)
+    local object = ZexM.GetFallenWeapon(nil, NEAR)
     if object == 0 or found[object] then break end
     local model, at = modelOf(object), GetEntityCoords(object)
     if model and (wasTaken(model, at) or IsStray(model, at)) then
@@ -77,8 +77,8 @@ local function look()
     end
   end
   if armed then
-    SixM.IgnoreGroundWeapons(FAR)
-    SixM.IgnoreGroundWeapons(FAR)
+    ZexM.IgnoreGroundWeapons(FAR)
+    ZexM.IgnoreGroundWeapons(FAR)
   end
 end
 
@@ -134,7 +134,7 @@ AddEventHandler('zex:onTarget', function() for _, l in pairs(found) do l.target 
 CreateThread(function()
   while not ZEX.HasArrived() do Wait(500) end
   while true do
-    local on = LootIsOn() and not stopped and SixM.GetFallenWeapon and SixM.IgnoreGroundWeapons   -- an older ZexM has neither
+    local on = LootIsOn() and not stopped and ZexM.GetFallenWeapon and ZexM.IgnoreGroundWeapons   -- an older ZexM has neither
     if on and not labels then labels = ZEX.AwaitServerCallback('zex_inventory:lootNames') end
     if not on or not labels then
       for _, object in ipairs(all()) do forget(object) end

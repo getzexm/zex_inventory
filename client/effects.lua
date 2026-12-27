@@ -24,11 +24,11 @@ RegisterNetEvent('zex_inventory:shareVehicle', function(n, metres)
     local d = #(me - GetEntityCoords(v))
     if d <= metres then best, metres = v, d end
   end
-  local id = best and SixM.GetVehicleNetworkId and SixM.GetVehicleNetworkId(best) or 0
-  if best and id == 0 and SixM.GetVehicleNetworkId and SixM.NetworkRegisterVehicle and SixM.NetworkRegisterVehicle(best) then
+  local id = best and ZexM.GetVehicleNetworkId and ZexM.GetVehicleNetworkId(best) or 0
+  if best and id == 0 and ZexM.GetVehicleNetworkId and ZexM.NetworkRegisterVehicle and ZexM.NetworkRegisterVehicle(best) then
     local stop = GetGameTimer() + 5000
     repeat
-      id = SixM.GetVehicleNetworkId(best)
+      id = ZexM.GetVehicleNetworkId(best)
       if id == 0 then Wait(100) end
     until id ~= 0 or GetGameTimer() > stop
   end
@@ -75,6 +75,6 @@ RegisterNetEvent('zex_inventory:phone', function()
   if ok and done then return end
   -- In a vehicle, dead, in the pause menu, or while it goes away: not now. Otherwise it cannot open here at all: said as it is. F8 has the reason.
   local ped = PlayerPedId()
-  local later = IsPedInAnyVehicle(ped, false) or IsEntityDead(ped) or IsPauseMenuActive() or (SixM.IsHoldingPhone and SixM.IsHoldingPhone())
+  local later = IsPedInAnyVehicle(ped, false) or IsEntityDead(ped) or IsPauseMenuActive() or (ZexM.IsHoldingPhone and ZexM.IsHoldingPhone())
   ZEX.Notify(T(not ok and 'unavailable' or later and 'not_now' or 'no_phone'), 'error')
 end)

@@ -5,10 +5,10 @@ local vest                      -- the one worn: { name, serial }
 local chosen = {}               -- model → the vest the game took for it: the same one comes back
 local none = {}                 -- model → when no vest went on it: not tried again for 10 minutes
 
-local function can() return type(SixM.SetPlayerOutfitPiece) == 'function' and type(SixM.GetPlayerOutfitPieces) == 'function' and type(SixM.GetPlayerOutfitState) == 'function' end
+local function can() return type(ZexM.SetPlayerOutfitPiece) == 'function' and type(ZexM.GetPlayerOutfitPieces) == 'function' and type(ZexM.GetPlayerOutfitState) == 'function' end
 -- The code of the vest worn, '' if there is none, nil if the game has not read the clothes yet.
 local function piece()
-  local text = SixM.GetPlayerOutfitPieces()
+  local text = ZexM.GetPlayerOutfitPieces()
   return text and (text:match('(%x+):' .. PLACE) or '')
 end
 local function waitFor(ms, f)
@@ -19,28 +19,28 @@ local function waitFor(ms, f)
   end
   return true
 end
-local function settled() return SixM.GetPlayerOutfitState() ~= 'en cours' end
+local function settled() return ZexM.GetPlayerOutfitState() ~= 'en cours' end
 
 -- key: '' to take it off. Returns false if the game refused.
 local function wear(key, ms)
   waitFor(ms or 10000, function() return settled() and piece() end)
   local old = piece()
   if old == key then return true end
-  if not old or not SixM.SetPlayerOutfitPiece(PLACE, key, old:sub(9)) then return false end
+  if not old or not ZexM.SetPlayerOutfitPiece(PLACE, key, old:sub(9)) then return false end
   Wait(0)
   waitFor(ms or 15000, settled)
   return waitFor(ms and 1000 or 3000, function() return piece() == key end)
 end
 
--- Off at once. SixM.RemovePlayerVest does it all; an older ZexM: the clothes, then the armour.
+-- Off at once. ZexM.RemovePlayerVest does it all; an older ZexM: the clothes, then the armour.
 local function takeOff(left)
-  if type(SixM.RemovePlayerVest) ~= 'function' then
+  if type(ZexM.RemovePlayerVest) ~= 'function' then
     local ok = not can() or wear('')
     if ok then SetPedArmour(PlayerPedId(), 0) end
     return ok
   end
   waitFor(10000, function() return settled() and piece() end)
-  if not SixM.RemovePlayerVest() then return piece() == '' end   -- there was none
+  if not ZexM.RemovePlayerVest() then return piece() == '' end   -- there was none
   Wait(0)
   waitFor(15000, settled)
   local ok = waitFor(3000, function() return piece() == '' end)
@@ -87,7 +87,7 @@ RegisterNetEvent('zex_inventory:vest', function(n, what, d)
     vest = d
     if can() then
       local key = piece()
-      if key and key ~= '' then chosen[SixM.GetPlayerModel()] = key end
+      if key and key ~= '' then chosen[ZexM.GetPlayerModel()] = key end
     end
     ShowVest(d)
     return watch(d)
@@ -97,12 +97,12 @@ RegisterNetEvent('zex_inventory:vest', function(n, what, d)
     return ShowVest(nil)
   end
   if what == 'none' then
-    if can() then none[SixM.GetPlayerModel()] = GetGameTimer() end
+    if can() then none[ZexM.GetPlayerModel()] = GetGameTimer() end
     return
   end
   CreateThread(function()
     if what == 'ready' then
-      local model = can() and SixM.GetPlayerModel()
+      local model = can() and ZexM.GetPlayerModel()
       local key, since = chosen[model], none[model]
       if since and GetGameTimer() - since < 600000 then return TriggerServerEvent('zex_inventory:vestDone', n, false) end
       return TriggerServerEvent('zex_inventory:vestDone', n, not key or wear(key, 3000))
@@ -110,7 +110,7 @@ RegisterNetEvent('zex_inventory:vest', function(n, what, d)
     if what == 'late' then
       local key = can() and not vest and piece()
       if key and key ~= '' then
-        chosen[SixM.GetPlayerModel()], none[SixM.GetPlayerModel()] = key, nil
+        chosen[ZexM.GetPlayerModel()], none[ZexM.GetPlayerModel()] = key, nil
         takeOff()
       end
       return TriggerServerEvent('zex_inventory:vestDone', n, true)
@@ -139,7 +139,7 @@ exports('GetVestPlace', function() return vest and PLACE or nil end)
 AddEventHandler('onResourceStop', function(name)
   if name ~= GetCurrentResourceName() or not vest then return end
   local key = can() and piece()
-  if type(SixM.RemovePlayerVest) == 'function' then SixM.RemovePlayerVest()
-  elseif key and key ~= '' then SixM.SetPlayerOutfitPiece(PLACE, '', key:sub(9)) end
+  if type(ZexM.RemovePlayerVest) == 'function' then ZexM.RemovePlayerVest()
+  elseif key and key ~= '' then ZexM.SetPlayerOutfitPiece(PLACE, '', key:sub(9)) end
   SetPedArmour(PlayerPedId(), 0)
 end)

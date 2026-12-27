@@ -89,15 +89,15 @@ end
 -- The key of a slot of the quick access, as the player chose it in the settings. nil: this slot has none.
 function QuickKey(slot)
   local first = Config.QuickKeys[slot]
-  if not first or not SixM.GetKeyMapping then return first and tostring(first) end
-  return (SixM.GetKeyMapping('zex_slot_' .. slot))
+  if not first or not ZexM.GetKeyMapping then return first and tostring(first) end
+  return (ZexM.GetKeyMapping('zex_slot_' .. slot))
 end
 -- For the window: what it shows, and the name of the key (the one of RegisterKeyMapping), to know it when it is pressed there.
 local function quickKeys()
   local l, names = {}, {}
   for i = 1, 5 do
     l[i], names[i] = QuickKey(i) or '', ''
-    if l[i] ~= '' and SixM.GetKeyMapping then names[i] = select(2, SixM.GetKeyMapping('zex_slot_' .. i)) or '' end
+    if l[i] ~= '' and ZexM.GetKeyMapping then names[i] = select(2, ZexM.GetKeyMapping('zex_slot_' .. i)) or '' end
   end
   return l, names
 end
@@ -164,7 +164,7 @@ local function hideMap(on)
   -- another resource and closed with the key, it was hidden by one and given back by the other: the minimap never came back.
   CreateThread(function()
     if on then DisplayRadar(false)
-    elseif SixM.SetMinimapMode then SixM.SetMinimapMode('player') else DisplayRadar(true) end
+    elseif ZexM.SetMinimapMode then ZexM.SetMinimapMode('player') else DisplayRadar(true) end
   end)
 end
 
@@ -175,7 +175,7 @@ function CloseInventory()
   hideMap(false)
   SetNuiFocus(false, false)
   SendNUIMessage({ action = 'close' })
-  if SixM.HidePlayerPreview then SixM.HidePlayerPreview(250) end
+  if ZexM.HidePlayerPreview then ZexM.HidePlayerPreview(250) end
   if ZEX.GetInventory('open') then CreateThread(function() ZEX.CloseStash() end) end
 end
 
@@ -214,7 +214,7 @@ local function show(which)
     me = { name = i and i.firstname .. ' ' .. i.lastname or player.name, job = player.job and player.job.label } })
   ShowClothes(true)
   focus('window')
-  if SixM.ShowPlayerPreview then SixM.ShowPlayerPreview({ screenX = 0.5 }) end
+  if ZexM.ShowPlayerPreview then ZexM.ShowPlayerPreview({ screenX = 0.5 }) end
   return true
 end
 
@@ -223,7 +223,7 @@ function IsTrunkPossible() return settings.trunk and not open and possible() end
 
 local asking = false
 function OpenVehicleSide(v, which)
-  local id = SixM.GetVehicleNetworkId and SixM.GetVehicleNetworkId(v) or 0
+  local id = ZexM.GetVehicleNetworkId and ZexM.GetVehicleNetworkId(v) or 0
   if asking or id == 0 then return false, 'vehicle' end
   asking, part = true, which
   local ok, why = ZEX.OpenVehicle(id, which, GetDisplayNameFromVehicleModel(GetEntityModel(v)))
@@ -251,7 +251,7 @@ end
 CreateThread(function()
   while not ZEX.HasTexts() do Wait(100) end   -- the names of the keys, in the language of the server
   RegisterKeyMapping('zex_inventory', T('key_window'), 'keyboard', Config.OpenKey)
-  if SixM.SetKeyMappingTap then SixM.SetKeyMappingTap('zex_inventory', 'vehicle') end
+  if ZexM.SetKeyMappingTap then ZexM.SetKeyMappingTap('zex_inventory', 'vehicle') end
   for i, key in ipairs(Config.QuickKeys) do RegisterKeyMapping('zex_slot_' .. i, T('key_quick', i), 'keyboard', tostring(key)) end
 end)
 

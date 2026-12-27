@@ -1,8 +1,8 @@
 -- What an item does to a vehicle: repair, wash, open the lock, the key. The rules of an effect: body.lua.
 local VEHICLE = {
   repair = function(v) return ZEX.RepairVehicle(v.id) end,
-  wash = function(v) return SixM.CleanVehicle and SixM.CleanVehicle(v.id) end,
-  unlock = function(v) return SixM.SetVehicleLock and SixM.SetVehicleLock(v.id, 1) end,
+  wash = function(v) return ZexM.CleanVehicle and ZexM.CleanVehicle(v.id) end,
+  unlock = function(v) return ZexM.SetVehicleLock and ZexM.SetVehicleLock(v.id, 1) end,
 }
 local LOCKED = { [2] = true, [3] = true, [5] = true, [7] = true, [10] = true, [20] = true }
 Effects.vehicle = {
@@ -26,9 +26,9 @@ Effects.vehicle = {
   end,
   act = function(src, use, _, v)
     if use.vehicle == 'key' then
-      if not SixM.SetVehicleLock then return false, 'unavailable' end
+      if not ZexM.SetVehicleLock then return false, 'unavailable' end
       local open = LOCKED[v.lock]
-      if not SixM.SetVehicleLock(v.id, open and 1 or 2) then return false, 'unavailable' end
+      if not ZexM.SetVehicleLock(v.id, open and 1 or 2) then return false, 'unavailable' end
       Say(src, 'success', open and 'car_open' or 'car_closed')
       return true
     end

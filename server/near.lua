@@ -27,8 +27,8 @@ end
 function Near.Vehicle(src, metres, key, wanted)
   local me, best, nearest = ZEX.GetPlayerCoords(src), nil, metres
   -- GetNetworkEntities only knows the shared objects: the vehicles have their own list.
-  if not me or not SixM.GetNetworkVehicles then return nil end
-  for _, v in pairs(SixM.GetNetworkVehicles()) do
+  if not me or not ZexM.GetNetworkVehicles then return nil end
+  for _, v in pairs(ZexM.GetNetworkVehicles()) do
     local d = #(me - vector3(v.x, v.y, v.z))
     if d <= metres and (not key or v.key == key) and ZEX.SameInstanceAsVehicle(src, v.id) then
       if v.id == wanted then return v end
@@ -42,7 +42,7 @@ end
 -- one, but it cannot be shared now. It must not be told that there is none.
 local sharing, shares = {}, 0   -- number → { src, answer }
 function Near.ShareVehicle(src, metres)
-  if not SixM.GetNetworkVehicles then return nil end
+  if not ZexM.GetNetworkVehicles then return nil end
   shares = shares + 1
   local n, answer = shares, promise.new()
   sharing[n] = { src = src, answer = answer }

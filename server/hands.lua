@@ -44,7 +44,7 @@ function Hands.PutAway(src)
   if not h then return end
   held[src], left[src], h.away = nil, h, GetGameTimer()
   TriggerClientEvent('zex_inventory:hold', src, nil)
-  if SixM.RemoveWeapon then SixM.RemoveWeapon(src, h.spec, function() end) end
+  if ZexM.RemoveWeapon then ZexM.RemoveWeapon(src, h.spec, function() end) end
 end
 
 -- weapon: its line in weapons.lua; nothing for a tool. The same again: put away.
@@ -62,7 +62,7 @@ function Hands.Take(src, item, spec, weapon)
     h.ammo, h.max = weapon.stack and item.name or weapon.ammo, weapon.clip and weapon.clip + 1 or 0
     h.clip = weapon.clip and math.tointeger(data.clip) or 0
   end
-  local state = Ask(SixM.GiveWeapon, src, spec, { equip = true, ammo = weapon and (weapon.stack and item.count or 0) or nil, clip = weapon and weapon.clip and h.clip or nil })
+  local state = Ask(ZexM.GiveWeapon, src, spec, { equip = true, ammo = weapon and (weapon.stack and item.count or 0) or nil, clip = weapon and weapon.clip and h.clip or nil })
   if state ~= 'ok' and state ~= 'already' then return false, 'unavailable' end
   held[src] = h
   -- Meanwhile they may have left, died or given it away.
@@ -72,7 +72,7 @@ function Hands.Take(src, item, spec, weapon)
     h.reserve = player.getItemCount(h.ammo)
     h.n = nextNumber()
     -- What they can fire: the server counts the rounds it sees.
-    if SixM.SetAmmoAllowance then SixM.SetAmmoAllowance(src, spec, h.clip + h.reserve) end
+    if ZexM.SetAmmoAllowance then ZexM.SetAmmoAllowance(src, spec, h.clip + h.reserve) end
   end
   TriggerClientEvent('zex_inventory:hold', src, { n = h.n, spec = h.spec, reserve = h.reserve,
     name = h.item, serial = h.serial, model = weapon and weapon.model or nil, label = item.label, slot = item.slot })
@@ -149,7 +149,7 @@ local function follow(src)
   local change = player.getItemCount(h.ammo) - h.reserve
   if change == 0 then return end
   h.reserve, h.n = h.reserve + change, nextNumber()
-  if change > 0 and SixM.AddAmmoAllowance then SixM.AddAmmoAllowance(src, h.spec, change) end
+  if change > 0 and ZexM.AddAmmoAllowance then ZexM.AddAmmoAllowance(src, h.spec, change) end
   if h.seen then h.seen = math.max(0, h.seen + change) end
   TriggerClientEvent('zex_inventory:reserve', src, h.n, change)
 end

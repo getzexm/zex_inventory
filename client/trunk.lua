@@ -8,8 +8,8 @@ end
 -- The vehicle whose trunk can be opened from here, or 0.
 local function behind()
   if not IsTrunkPossible() or IsPedInAnyVehicle(PlayerPedId(), false) then return 0 end
-  local v = SixM.GetVehicleBehindPlayer(1.5) or 0
-  return v ~= 0 and SixM.GetVehicleNetworkId and SixM.GetVehicleNetworkId(v) ~= 0 and v or 0
+  local v = ZexM.GetVehicleBehindPlayer(1.5) or 0
+  return v ~= 0 and ZexM.GetVehicleNetworkId and ZexM.GetVehicleNetworkId(v) ~= 0 and v or 0
 end
 
 -- Aim at the vehicle, with zex_target and a ZexM that can. Else the key F: twice a second on foot, and at each image only behind a
@@ -48,7 +48,7 @@ end
 CreateThread(function()
   Wait(0)   -- the other files of the resource are read first
   while not ZEX.IsPlayerLoaded() do Wait(500) end
-  if not SixM.GetVehicleBehindPlayer then return end
+  if not ZexM.GetVehicleBehindPlayer then return end
   AddEventHandler('zex:onTarget', function() CreateThread(trunk) end)
   trunk()
 end)
